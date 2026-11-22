@@ -19,16 +19,18 @@ private extension Notification.Name {
 
 // MARK: - 玻璃 CSS（与 Electron 版同款，注入到 dsh 前端）
 
+private let titleStripHeight = 26
+
 let GLASS_CSS = """
 html, body, #root { background: transparent !important; }
 /* 顶部边条加高：内容整体下移 26pt，让标题/三点菜单与窗口顶边保持距离 */
-#root { padding-top: 26px !important; box-sizing: border-box !important; }
+#root { padding-top: \(titleStripHeight)px !important; box-sizing: border-box !important; }
 /* 边条与主体同色：给 26pt 留白带补上与主体一致的衬底，消除色差 */
 body[data-ds-dark-theme] #root::before {
   content: "";
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: 26px;
+  height: \(titleStripHeight)px;
   background: rgba(13, 14, 18, 0.03);
   pointer-events: none;
 }
@@ -36,7 +38,7 @@ body:not([data-ds-dark-theme]) #root::before {
   content: "";
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: 26px;
+  height: \(titleStripHeight)px;
   background: rgba(255, 255, 255, 0.01);
   pointer-events: none;
 }
@@ -487,6 +489,30 @@ final class ZeroSafeAreaHostingView<Content: View>: NSHostingView<Content> {
     }
 }
 
+final class GlassWindow: NSWindow {
+    override func sendEvent(_ event: NSEvent) {
+        // Full-size content puts WebKit over the title bar. Give the reserved
+        // strip back to AppKit for dragging, leaving window controls and edges alone.
+        if event.type == .leftMouseDown, event.clickCount == 1,
+           isMovable, !styleMask.contains(.fullScreen),
+           let contentView {
+            let bounds = contentView.convert(contentView.bounds, to: nil)
+            let controlsRight = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
+                .compactMap { standardWindowButton($0) }
+                .filter { !$0.isHidden }
+                .map { $0.convert($0.bounds, to: nil).maxX }
+                .max() ?? bounds.minX
+            let point = event.locationInWindow
+            if point.y >= bounds.maxY - CGFloat(titleStripHeight), point.y < bounds.maxY - 4,
+               point.x > controlsRight + 8, point.x < bounds.maxX - 8 {
+                performDrag(with: event)
+                return
+            }
+        }
+        super.sendEvent(event)
+    }
+}
+
 // MARK: - App 入口（AppKit 手工建窗：styleMask 从一开始就带 fullSizeContentView，
 //         确保内容+玻璃顶到窗口最顶端，覆盖标题栏拖动条）
 
@@ -533,7 +559,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // The native window owns its size; SwiftUI's intrinsic size must not shrink
         // a restored frame to the content's minimum during the first layout.
         hosting.sizingOptions = []
-        window = NSWindow(
+        window = GlassWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1280, height: 840),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
