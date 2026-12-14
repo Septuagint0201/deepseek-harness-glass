@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Release names use `glass-<compatible dsh version>`.
 
+## [glass-0.3.0-rc.2] - 2026-12-15
+
+- Target npm latest dsh 0.3.0-rc.2 as a regular release and retain dsh 0.2.2-rc.5 as the compatibility baseline.
+- Update release metadata, documentation and real CLI checks.
+
 ## [glass-0.2.2-rc.5] - 2026-11-19
 
 - Restore native window dragging from the blank strip above the WebKit content.
