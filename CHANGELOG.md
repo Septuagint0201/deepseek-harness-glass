@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Release names use `glass-<compatible dsh version>`.
 
+## [glass-0.3.0-rc.5] - 2026-12-27
+
+- Target npm latest dsh 0.3.0-rc.5 as a regular release and retain dsh 0.3.0-rc.4 in the compatibility matrix.
+- Update app build 20, release metadata and the installation instructions.
+
 ## [glass-0.3.0-rc.4] - 2026-12-19
 
 - Target npm latest dsh 0.3.0-rc.4 as a regular release and retain dsh 0.3.0-rc.2 in the compatibility matrix.
