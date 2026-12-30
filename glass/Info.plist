@@ -21,13 +21,13 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.4.0</string>
 	<key>CFBundleVersion</key>
-	<string>21</string>
+	<string>22</string>
 	<key>GlassReleaseVersion</key>
-	<string>glass-0.4.0-rc.1</string>
+	<string>glass-0.4.0-rc.2</string>
 	<key>GlassPrerelease</key>
 	<false/>
 	<key>DSHCompatibleVersion</key>
-	<string>0.4.0-rc.1</string>
+	<string>0.4.0-rc.2</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
 	<key>NSHighResolutionCapable</key>
